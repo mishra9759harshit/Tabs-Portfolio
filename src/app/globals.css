@@ -1,0 +1,515 @@
+@import "tailwindcss";
+
+@theme {
+  --animate-aurora: aurora 60s linear infinite;
+
+  @keyframes aurora {
+    from {
+      background-position: 50% 50%, 50% 50%;
+    }
+    to {
+      background-position: 350% 50%, 350% 50%;
+    }
+  }
+
+  --animate-cell-ripple: cell-ripple var(--duration) linear var(--delay);
+
+  @keyframes cell-ripple {
+    0%,
+    100% {
+      opacity: 0.4;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+}
+
+:root {
+  --grid-size: 20;
+
+  /* Default Theme (Dark) */
+  --bg-color: hsl(0 0% 5%);
+  --text-color: hsl(0 0% 98%);
+  --nav-bg: hsl(0 0% 10% / 0.75);
+  --section-bg-even: rgba(20, 20, 20, 0.4);
+  --section-bg-odd: rgba(30, 30, 30, 0.3);
+  --btn-bg: hsl(0 0% 15%);
+  --btn-icon: hsl(0 0% 98%);
+  --card-bg: hsl(0 0% 10%);
+  --border-color: hsl(0 0% 20%);
+}
+
+[data-theme='light'] {
+  --bg-color: hsl(0 0% 98%);
+  --text-color: hsl(0 0% 10%);
+  --nav-bg: hsl(0 0% 90% / 0.75);
+  --section-bg-even: rgba(255, 255, 255, 0.4);
+  --section-bg-odd: rgba(255, 255, 255, 0.3);
+  --btn-bg: hsl(0 0% 98%);
+  --btn-icon: hsl(0 0% 10%);
+  --card-bg: hsl(0 0% 100%);
+  --border-color: hsl(0 0% 90%);
+}
+
+*,
+*:after,
+*:before {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  min-height: 100vh;
+  margin: 0;
+  font-family: 'Outfit', 'Inter', sans-serif, system-ui;
+  overflow-x: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Base styles / Utils */
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+}
+
+/* Sections */
+.section__content {
+  width: 100vw;
+  height: 100vh;
+  border-radius: 1rem;
+  background: var(--section-bg-odd);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow-x: hidden;
+  overflow-y: auto;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  color: var(--text-color);
+  padding: 4rem 2rem 2rem 2rem; /* padding for the header */
+}
+
+/* In Expose mode, sections display slightly differently or stay the same relative to the grid */
+
+h2.section-title {
+  font-size: clamp(2rem, 4vw + 1rem, 5rem);
+  text-align: center;
+  background: linear-gradient(90deg, hsl(210 100% 60%), hsl(280 100% 60%));
+  color: transparent;
+  background-clip: text;
+  -webkit-background-clip: text;
+  margin-bottom: 0.5rem;
+}
+
+h2.section-title span {
+  font-weight: 300;
+  font-size: 0.5em;
+  font-variant: small-caps;
+  color: var(--text-color);
+}
+
+.section__header {
+  height: 2rem;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: var(--nav-bg);
+  backdrop-filter: blur(8px);
+  display: flex;
+  padding: 0 1rem;
+  align-items: center;
+  gap: 0.5rem;
+  z-index: 10;
+}
+
+.section__header span {
+  height: 40%;
+  border: 1px solid var(--border-color);
+  aspect-ratio: 1;
+  background: hsl(0 0% 50%);
+  border-radius: 50%;
+}
+
+.section__header span:nth-of-type(1) { background: hsl(10 100% 50%); }
+.section__header span:nth-of-type(2) { background: hsl(45 100% 50%); }
+.section__header span:nth-of-type(3) { background: hsl(150 100% 40%); }
+
+/* Theme Toggle Button */
+.theme-toggle {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 50;
+  background: var(--nav-bg);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-color);
+  color: var(--text-color);
+  padding: 0.5rem;
+  border-radius: 50%;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: all 0.2s;
+}
+
+.theme-toggle:hover {
+  background: var(--section-bg-even);
+}
+
+/* Utils */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Cards & Lists */
+.content-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+  max-width: 1200px;
+  margin: 2rem auto;
+  width: 100%;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.card-title {
+  font-weight: 600;
+  font-size: 1.2rem;
+  margin-bottom: 0.5rem;
+}
+
+.card-meta {
+  font-size: 0.85rem;
+  opacity: 0.8;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+/* Profile Image */
+.hero-image {
+  border-radius: 2rem;
+  object-fit: cover;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+  margin-bottom: 2rem;
+}
+
+main {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-size), 1fr);
+  grid-template-rows: repeat(var(--grid-size), 1fr);
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+section {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.3s ease;
+}
+
+section[data-current="true"] {
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 2;
+}
+
+[data-exposed="true"] main {
+  pointer-events: auto;
+}
+
+[data-exposed="true"] section {
+  grid-area: var(--y, 1) / var(--x, 1) / span var(--span, 1) / span var(--span, 1);
+  overflow: hidden;
+  position: relative;
+  opacity: 1;
+  pointer-events: auto;
+  cursor: pointer;
+  filter: drop-shadow(0.5rem 1rem 1rem rgba(0,0,0, 0.4));
+  transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+[data-exposed="true"] section:hover {
+  filter: drop-shadow(0.5rem 1.5rem 1.5rem rgba(0,0,0, 0.6));
+  z-index: 5;
+}
+
+[data-exposed="true"] .section__content {
+  scale: calc((1 / var(--grid-size)) * var(--span, 1));
+  position: absolute;
+  top: 0%;
+  left: 0%;
+  transform-origin: 0% 0;
+  overflow: hidden;
+}
+
+/* FAB */
+.launch-btn {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  translate: -50% 0;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  z-index: 20;
+  border: 0;
+  background: var(--btn-bg);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  width: 56px;
+  box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.3);
+  transition: all 0.3s ease;
+}
+
+.launch-btn svg {
+  width: 24px;
+  height: 24px;
+  stroke: var(--btn-icon);
+}
+
+[data-exposed="true"] ~ .launch-btn {
+  translate: -50% 200%;
+}
+
+/* Base sections coordinates */
+#home { --x: 11; --y: 6; --span: 9; }
+#projects { --x: 2; --y: 2; --span: 6; }
+#contact { --x: 14; --y: 2; --span: 4; }
+#writing { --x: 2; --y: 9; --span: 8; }
+#links { --x: 14; --y: 16; --span: 5; }
+#education { --x: 6; --y: 17; --span: 6; }
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  [data-exposed="true"] section {
+    position: static;
+    grid-column: 1 / -1;
+    margin-bottom: 1rem;
+    height: 300px;
+  }
+  
+  [data-exposed="true"] .section__content {
+    scale: 1;
+    height: 100%;
+  }
+  
+  main {
+    display: block;
+    overflow-y: auto;
+  }
+}
+
+/* Custom Utilities for BackgroundRippleEffect */
+@utility mask-radial-from-20% {
+  mask-image: radial-gradient(circle at center, black 20%, transparent 100%);
+}
+
+@utility mask-radial-at-top {
+  mask-image: radial-gradient(ellipse at top, black 20%, transparent 80%);
+}
+
+@utility mask-radial-to-90% {
+  mask-image: radial-gradient(circle at center, black 0%, transparent 90%);
+}
+
+@utility mask-radial-at-center {
+  mask-image: radial-gradient(circle at center, black 0%, transparent 100%);
+}
+
+@utility opacity-600 {
+  opacity: 0.6;
+}
+
+/* Section Background Modifications */
+.section__content--dotted {
+  background: var(--bg-color);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-color: rgba(255, 255, 255, 0.05);
+}
+
+[data-theme='dark'] .section__content--dotted {
+  background: #030303; /* Deep onyx for dot pop */
+}
+
+/* Uiverse Contact Card - Smit-Prajapati Style */
+.contact-uiverse-card {
+  width: 100%;
+  max-width: 440px; /* Increased for single card hero presence */
+  height: 480px; /* Increased height */
+  background: var(--card-bg);
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-color);
+  transition: all 0.5s;
+  position: relative;
+  overflow: visible;
+  border: 1px solid var(--border-color);
+  margin-top: 50px; /* space for the pic peek */
+}
+
+.contact-uiverse-card .mail {
+  position: absolute;
+  right: 15px;
+  top: 15px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--text-color);
+  opacity: 0.6;
+  transition: all 0.3s;
+  z-index: 20;
+}
+
+.contact-uiverse-card .mail:hover {
+  opacity: 1;
+  transform: scale(1.1);
+  color: hsl(210 100% 60%);
+}
+
+.contact-uiverse-card .profile-pic {
+  position: absolute;
+  width: 160px;
+  height: 160px;
+  top: -60px;
+  transition: all 0.5s;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.contact-uiverse-card .profile-pic img,
+.contact-uiverse-card .profile-pic svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+  background: var(--card-bg);
+  border: 4px solid var(--border-color);
+}
+
+.contact-uiverse-card:hover .profile-pic {
+  width: 220px; /* More dramatic peek */
+  height: 220px;
+  top: -120px;
+  transform: scale(1.1);
+}
+
+.contact-uiverse-card .bottom {
+  width: 100%;
+  margin-top: 100px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+}
+
+.contact-uiverse-card .bottom .content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.contact-uiverse-card .name {
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+.contact-uiverse-card .about-me {
+  font-size: 0.9rem;
+  opacity: 0.7;
+}
+
+.contact-uiverse-card .bottom-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+}
+
+.contact-uiverse-card .social-links-container {
+  display: flex;
+  gap: 15px;
+}
+
+.contact-uiverse-card .social-links-container svg {
+  width: 20px;
+  height: 20px;
+  opacity: 0.6;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+
+.contact-uiverse-card .social-links-container svg:hover {
+  opacity: 1;
+  transform: scale(1.2);
+  color: hsl(280 100% 60%);
+}
+
+.contact-uiverse-card .button {
+  background-color: hsl(210 100% 60%);
+  color: white;
+  border: none;
+  padding: 10px 25px;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.contact-uiverse-card .button:hover {
+  background-color: hsl(280 100% 60%);
+  transform: scale(1.05);
+}
